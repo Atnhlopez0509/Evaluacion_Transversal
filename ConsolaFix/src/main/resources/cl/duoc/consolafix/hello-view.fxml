@@ -1,16 +1,178 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<?import javafx.scene.control.Button?>
-<VBox alignment="CENTER" spacing="20.0" xmlns:fx="http://javafx.com/fxml"
-      fx:controller="cl.duoc.consolafix.HelloController">
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="cl.duoc.consolafix.controller.MainController"
+      spacing="12" prefWidth="1180" prefHeight="680" style="-fx-font-size: 13px;">
     <padding>
-        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
+        <Insets top="16" right="16" bottom="16" left="16"/>
     </padding>
 
-    <Label fx:id="welcomeText"/>
-    <Button text="Hello!" onAction="#onHelloButtonClick"/>
+    <Label text="Taller ConsolaFix — Gestión de reparaciones y mantenimiento" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+    <HBox spacing="16" VBox.vgrow="ALWAYS">
+
+        <!-- Formulario con Scroll -->
+        <ScrollPane fitToWidth="true" prefWidth="350" minWidth="350" style="-fx-background-color: transparent;">
+            <content>
+                <VBox spacing="10">
+                    <padding>
+                        <Insets right="8" bottom="8"/>
+                    </padding>
+
+                    <!-- Entidad Relacionada: Cliente (C4) -->
+                    <Label text="Datos del cliente" style="-fx-font-weight: bold;"/>
+                    <GridPane hgap="10" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="105"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <Label text="RUT" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <TextField fx:id="txtRut" promptText="12.345.678-9" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                        <Label text="Nombre completo" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <TextField fx:id="txtNombreCliente" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                        <Label text="Correo" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                        <TextField fx:id="txtCorreo" promptText="cliente@correo.cl" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                        <Label text="Teléfono (9 díg.)" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                        <TextField fx:id="txtTelefono" promptText="912345678" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                    </GridPane>
+
+                    <Separator/>
+
+                    <!-- Datos Comunes: Dispositivo de juego (C1, C5, C6) -->
+                    <Label text="Datos del dispositivo" style="-fx-font-weight: bold;"/>
+                    <GridPane hgap="10" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="105"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <Label text="Tipo equipo" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <ComboBox fx:id="cbTipo" promptText="Seleccione tipo" maxWidth="Infinity"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                        <Label text="Código (CSI)" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <TextField fx:id="txtCsi" promptText="CS1024 / CP2010 / CT3001" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                        <Label text="Marca" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                        <ComboBox fx:id="cbMarca" promptText="Seleccione marca" maxWidth="Infinity"
+                                  GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                        <Label text="Modelo" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                        <TextField fx:id="txtModelo" promptText="Ej: PlayStation 5, Switch" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                        <Label text="Año lanzamiento" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                        <TextField fx:id="txtAnio" promptText="1985 - 2026" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                        <Label text="Falla reportada" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                        <ComboBox fx:id="cbFalla" promptText="Seleccione falla" maxWidth="Infinity"
+                                  GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+                        <Label text="Estado orden" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                        <ComboBox fx:id="cbEstado" promptText="Seleccione estado" maxWidth="Infinity"
+                                  GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+                    </GridPane>
+
+                    <Separator/>
+
+                    <!-- Subtipo 1: Consola de Sobremesa -->
+                    <Label text="Datos de Consola de Sobremesa" style="-fx-font-weight: bold;"/>
+                    <GridPane hgap="10" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="105"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <Label text="Almacenam. (GB)" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <TextField fx:id="txtAlmacenamiento" promptText="0 - 4000" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                        <Label text="Edición" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <ComboBox fx:id="cbEdicion" promptText="Estándar / Slim / Pro / Especial" maxWidth="Infinity"
+                                  GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                    </GridPane>
+                    <CheckBox fx:id="chkLectorDiscos" text="Tiene lector de discos"/>
+
+                    <Separator/>
+
+                    <!-- Subtipo 2: Consola Portátil -->
+                    <Label text="Datos de Consola Portátil" style="-fx-font-weight: bold;"/>
+                    <GridPane hgap="10" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="105"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <Label text="Pantalla (pulg.)" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <TextField fx:id="txtPantalla" promptText="2.5 - 8.5" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                        <Label text="Estado batería" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <ComboBox fx:id="cbBateria" promptText="Óptima / Degradada / Hinchada" maxWidth="Infinity"
+                                  GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                    </GridPane>
+                    <CheckBox fx:id="chkControlesDesmontables" text="Controles desmontables"/>
+
+                    <Separator/>
+
+                    <!-- Subtipo 3: Control / Mando -->
+                    <Label text="Datos de Control / Mando" style="-fx-font-weight: bold;"/>
+                    <GridPane hgap="10" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="105"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <Label text="Conexión" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <ComboBox fx:id="cbConexion" promptText="Alámbrico / Inalámbrico" maxWidth="Infinity"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                    </GridPane>
+                    <CheckBox fx:id="chkFallaDrift" text="Falla en joysticks / drift"/>
+                    <CheckBox fx:id="chkHaptica" text="Retroalimentación háptica avanzada"/>
+
+                    <Separator/>
+
+                    <!-- Botones de acción -->
+                    <HBox spacing="8">
+                        <Button fx:id="btnRegistrar" text="Registrar" defaultButton="true"
+                                prefWidth="130" onAction="#onRegistrar"/>
+                        <Button fx:id="btnCancelar" text="Cancelar edición" onAction="#onCancelar"/>
+                    </HBox>
+                </VBox>
+            </content>
+        </ScrollPane>
+
+        <!-- Tabla de órdenes del taller -->
+        <VBox spacing="8" HBox.hgrow="ALWAYS">
+            <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colCsi" text="CSI" prefWidth="95"/>
+                    <TableColumn fx:id="colTipo" text="Tipo" prefWidth="150"/>
+                    <TableColumn fx:id="colModelo" text="Modelo" prefWidth="160"/>
+                    <TableColumn fx:id="colFalla" text="Falla" prefWidth="190"/>
+                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="140"/>
+                    <TableColumn fx:id="colCosto" text="Costo servicio" prefWidth="135"/>
+                </columns>
+            </TableView>
+            <HBox spacing="8">
+                <Button text="Editar" onAction="#onEditar"/>
+                <Button text="Avanzar estado" onAction="#onAvanzarEstado"/>
+                <Button text="Eliminar" onAction="#onEliminar"/>
+            </HBox>
+        </VBox>
+    </HBox>
+
+    <!-- Área de mensajes y validación-->
+    <Label fx:id="lblMensaje" maxWidth="Infinity" minHeight="34" wrapText="true"/>
 </VBox>
