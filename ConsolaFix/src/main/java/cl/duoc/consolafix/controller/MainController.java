@@ -1,9 +1,9 @@
-package cl.duoc.consolafix;
+package cl.duoc.consolafix.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 
-public class HelloController {
+public class MainController {
     @FXML
     private Label welcomeText;
 
