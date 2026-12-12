@@ -72,3 +72,81 @@ public class OrdenReparacionDaoImpl implements OrdenReparacionDAO {
             ps.setString(1, o.getRut()); try (ResultSet rs = ps.executeQuery()) { rs.next(); return rs.getLong(1); }
         }
     }
+
+    private long guardarDispositivo(Connection cn, OrdenReparacion o) throws SQLException {
+        String sql = "INSERT INTO dispositivos (csi,tipo,marca,modelo,anio_lanzamiento,almacenamiento_gb,edicion,lector_discos,pantalla_pulgadas,estado_bateria,controles_desmontables,tipo_conexion,falla_drift,haptica_avanzada) "
+                + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE tipo=VALUES(tipo),marca=VALUES(marca),modelo=VALUES(modelo),anio_lanzamiento=VALUES(anio_lanzamiento),almacenamiento_gb=VALUES(almacenamiento_gb),edicion=VALUES(edicion),lector_discos=VALUES(lector_discos),pantalla_pulgadas=VALUES(pantalla_pulgadas),estado_bateria=VALUES(estado_bateria),controles_desmontables=VALUES(controles_desmontables),tipo_conexion=VALUES(tipo_conexion),falla_drift=VALUES(falla_drift),haptica_avanzada=VALUES(haptica_avanzada)";
+        try (PreparedStatement ps = cn.prepareStatement(sql)) {
+            int i=1; ps.setString(i++, o.getCsi()); ps.setString(i++, tipoDb(o.getTipo())); ps.setString(i++, o.getMarca()); ps.setString(i++, o.getModelo());
+            nullableInt(ps,i++,o.getAnio()); nullableInt(ps,i++,o.getAlmacenamiento()); ps.setString(i++,o.getEdicion()); ps.setBoolean(i++,o.isLectorDiscos());
+            if (o.getPantalla()==null) ps.setNull(i++,Types.DECIMAL); else ps.setDouble(i++,o.getPantalla());
+            ps.setString(i++, enumDb(o.getBateria())); ps.setBoolean(i++,o.isControlesDesmontables()); ps.setString(i++,enumDb(o.getConexion()));
+            ps.setBoolean(i++,o.isFallaDrift()); ps.setBoolean(i,o.isHaptica()); ps.executeUpdate();
+        }
+        try (PreparedStatement ps = cn.prepareStatement("SELECT id FROM dispositivos WHERE csi=?")) {
+            ps.setString(1,o.getCsi()); try (ResultSet rs=ps.executeQuery()) { rs.next(); return rs.getLong(1); }
+        }
+    }
+
+    private void nullableInt(PreparedStatement ps, int index, Integer value) throws SQLException {
+        if (value == null) ps.setNull(index, Types.SMALLINT); else ps.setInt(index,value);
+    }
+    private String enumDb(String value) { return value == null ? null : value.toUpperCase().replace(' ', '_').replace('Á','A').replace('Ó','O'); }
+    private String tipoDb(String tipo) {
+        if (tipo.startsWith("Consola de sobremesa")) return "SOBREMESA";
+        if (tipo.startsWith("Consola portátil")) return "PORTATIL";
+        return "CONTROL";
+    }
+    private String estadoDb(String estado) {
+        return switch (estado) { case "En diagnóstico" -> "EN_DIAGNOSTICO"; case "En reparación" -> "EN_REPARACION"; case "Lista para retiro" -> "LISTA_PARA_RETIRO"; default -> "RECIBIDA"; };
+    }
+    private String estadoUi(String estado) {
+        return switch (estado) { case "EN_DIAGNOSTICO" -> "En diagnóstico"; case "EN_REPARACION" -> "En reparación"; case "LISTA_PARA_RETIRO" -> "Lista para retiro"; default -> "Recibida"; };
+    }
+    private String tipoUi(String tipo) {
+        return switch (tipo) { case "SOBREMESA" -> "Consola de sobremesa"; case "PORTATIL" -> "Consola portátil"; default -> "Control / mando"; };
+    }
+
+    private OrdenReparacion mapear(ResultSet rs) throws SQLException {
+        OrdenReparacion o = new OrdenReparacion(); o.setId(rs.getLong("id"));
+        String tipo = rs.getString("tipo");
+        int anioValor = rs.getInt("anio_lanzamiento"); Integer anio = rs.wasNull() ? null : anioValor;
+        String csi = rs.getString("csi"), marca = rs.getString("marca"), modelo = rs.getString("modelo");
+        Dispositivo dispositivo;
+        switch (tipo) {
+            case "SOBREMESA" -> {
+                int valor = rs.getInt("almacenamiento_gb"); Integer almacenamiento = rs.wasNull() ? null : valor;
+                dispositivo = new ConsolaSobreMesa(csi, marca, modelo, anio, almacenamiento,
+                        rs.getString("edicion"), rs.getBoolean("lector_discos"));
+            }
+            case "PORTATIL" -> {
+                double valor = rs.getDouble("pantalla_pulgadas"); Double pantalla = rs.wasNull() ? null : valor;
+                dispositivo = new ConsolaPortatil(csi, marca, modelo, anio, pantalla,
+                        bateriaUi(rs.getString("estado_bateria")), rs.getBoolean("controles_desmontables"));
+            }
+            default -> dispositivo = new Control(csi, marca, modelo, anio,
+                    conexionUi(rs.getString("tipo_conexion")), rs.getBoolean("falla_drift"), rs.getBoolean("haptica_avanzada"));
+        }
+        o.setDispositivo(dispositivo);
+        o.setRut(rs.getString("rut")); o.setNombreCliente(rs.getString("nombre_completo")); o.setCorreo(rs.getString("correo")); o.setTelefono(rs.getString("telefono"));
+        o.setFalla(rs.getString("falla_reportada")); o.setEstado(estadoUi(rs.getString("estado")));
+        return o;
+    }
+
+    private String bateriaUi(String valor) { return "OPTIMA".equals(valor) ? "Óptima" : valor; }
+    private String conexionUi(String valor) {
+        return "ALAMBRICO".equals(valor) ? "Alámbrico" : "INALAMBRICO".equals(valor) ? "Inalámbrico" : null;
+    }
+
+    @Override public void actualizarEstado(long id, String estado) throws PersistenciaException {
+        try (Connection cn=ConexionBD.getConnection(); PreparedStatement ps=cn.prepareStatement("UPDATE ordenes_reparacion SET estado=? WHERE id=?")) {
+            ps.setString(1,estadoDb(estado)); ps.setLong(2,id); if(ps.executeUpdate()==0) throw new SQLException("La orden ya no existe.");
+        } catch(SQLException e) { throw error("No se pudo actualizar el estado",e); }
+    }
+    @Override public void eliminar(long id) throws PersistenciaException {
+        try(Connection cn=ConexionBD.getConnection(); PreparedStatement ps=cn.prepareStatement("DELETE FROM ordenes_reparacion WHERE id=?")) {
+            ps.setLong(1,id); if(ps.executeUpdate()==0) throw new SQLException("La orden ya no existe.");
+        } catch(SQLException e) { throw error("No se pudo eliminar la orden",e); }
+    }
+    private PersistenciaException error(String message, SQLException e) { return new PersistenciaException(message + ": " + e.getMessage(), e); }
+}
