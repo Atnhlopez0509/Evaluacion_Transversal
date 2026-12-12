@@ -71,7 +71,7 @@
                     <execution>
                         <id>default-cli</id>
                         <configuration>
-                            <mainClass>cl.duoc.consolafix/cl.duoc.consolafix.HelloApplication</mainClass>
+                            <mainClass>cl.duoc.consolafix/cl.duoc.consolafix.Launcher</mainClass>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>
                             <jlinkImageName>app</jlinkImageName>

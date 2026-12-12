@@ -6,5 +6,6 @@ module cl.duoc.consolafix {
     requires org.kordamp.bootstrapfx.core;
 
     opens cl.duoc.consolafix to javafx.fxml;
+    opens cl.duoc.consolafix.controller to javafx.fxml;
     exports cl.duoc.consolafix;
 }
